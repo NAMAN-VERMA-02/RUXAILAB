@@ -58,6 +58,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { format } from 'date-fns'
 import DateChart from '@/ux/UserTest/components/answers/DateChart.vue'
 
 const props = defineProps({
@@ -67,7 +68,7 @@ const props = defineProps({
   compact: { type: Boolean, default: false },
 })
 
-// Share the UTC grouping between the chart and its export.
+// Group by local day, like the Last Update column, for the chart and its export.
 const rows = computed(() => {
   const counts = new Map()
   for (const answer of props.taskAnswers) {
@@ -76,7 +77,7 @@ const rows = computed(() => {
     const date = new Date(timestamp)
     if (Number.isNaN(date.getTime())) continue
 
-    const day = date.toISOString().split('T')[0]
+    const day = format(date, 'yyyy-MM-dd')
     counts.set(day, (counts.get(day) ?? 0) + 1)
   }
 

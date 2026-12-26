@@ -63,7 +63,18 @@ function readBlob(blob) {
 }
 
 describe('AnswersTimeline', () => {
-  it('downloads the same UTC dates and counts as the chart, including older results', async () => {
+  // Run as if the browser were two hours ahead of UTC, whatever the machine uses.
+  const useTimeZoneAheadOfUtc = () => {
+    const shifted = (date) => new Date(date.getTime() + 2 * 60 * 60 * 1000)
+    for (const part of ['FullYear', 'Month', 'Date']) {
+      jest.spyOn(Date.prototype, `get${part}`).mockImplementation(function () {
+        return shifted(this)[`getUTC${part}`]()
+      })
+    }
+  }
+
+  it('downloads the same local dates and counts as the chart, including older results', async () => {
+    useTimeZoneAheadOfUtc()
     const wrapper = mountTimeline([
       { lastUpdate: '2026-06-18T00:10:00+05:30' },
       { lastUpdate: Date.parse('2026-02-01T00:00:00Z') },
@@ -78,13 +89,13 @@ describe('AnswersTimeline', () => {
       '06/17/2026',
       '06/18/2026',
     ])
-    expect(line.props('data').datasets[0].data).toEqual([1, 2, 1])
+    expect(line.props('data').datasets[0].data).toEqual([1, 1, 2])
 
     await wrapper.get('button.export').trigger('click')
     expect(createObjectURL).toHaveBeenCalledTimes(1)
     const [blob] = createObjectURL.mock.calls[0]
     await expect(readBlob(blob)).resolves.toBe(
-      'Date,Number of Answers\n2026-02-01,1\n2026-06-17,2\n2026-06-18,1',
+      'Date,Number of Answers\n2026-02-01,1\n2026-06-17,1\n2026-06-18,2',
     )
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:timeline')
     wrapper.unmount()
