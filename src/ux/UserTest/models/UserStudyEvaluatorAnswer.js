@@ -93,6 +93,7 @@ export default class UserStudyEvaluatorAnswer {
       ),
       fullName: current.fullName,
       userDocId: current.userDocId ?? saved.userDocId,
+      lastUpdate: current.lastUpdate ?? saved.lastUpdate,
       invited: current.invited || saved.invited,
       tasks: UserStudyEvaluatorAnswer.mergeTasksPreservingBrowserTracking(
         saved.tasks,
